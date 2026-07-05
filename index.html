@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Octávio - Convite</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins,sans-serif;
+background:#f3f3f3;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+color:#1f2d45;
+}
+
+.countdown{
+text-align:center;
+font-size:18px;
+margin-bottom:20px;
+color:#333;
+}
+
+.box{
+background:#fff;
+padding:20px;
+border-radius:16px;
+margin-bottom:20px;
+box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+input, select{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:15px;
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+margin-top:10px;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+}
+
+.btn-send{
+background:#0090ad;
+color:#fff;
+}
+
+/* 🔘 BOTÃO INVISÍVEL (RETÂNGULO VAZIO) */
+.btn-view{
+background:#222;
+height:45px;
+border-radius:12px;
+}
+
+.list{
+display:none;
+background:#fff;
+padding:15px;
+border-radius:12px;
+margin-top:15px;
+}
+
+.item{
+padding:8px 0;
+border-bottom:1px solid #eee;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Octávio</h1>
+
+<div class="countdown" id="countdown"></div>
+
+<!-- FORM -->
+<div class="box">
+
+<h3>Confirmar Presença</h3>
+
+<input type="text" id="nome" placeholder="Escreva o seu nome">
+
+<select id="presenca">
+<option value="Sim">Sim</option>
+<option value="Não">Não</option>
+</select>
+
+<button class="btn-send" id="btnEnviar">Enviar Confirmação</button>
+
+<!-- BOTÃO INVISÍVEL -->
+<button class="btn-view" id="btnVer"></button>
+
+<div class="list" id="listaConfirmados"></div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAsSjgshsBDhIKFJy1Zmncp9VW-512o0u0",
+authDomain: "evento-rsvp.firebaseapp.com",
+databaseURL: "https://evento-rsvp-default-rtdb.firebaseio.com",
+projectId: "evento-rsvp",
+storageBucket: "evento-rsvp.firebasestorage.app",
+messagingSenderId: "576746668608",
+appId: "1:576746668608:web:e5d2171aa65c3cddec95a5"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// COUNTDOWN
+const countdown = document.getElementById("countdown");
+
+const targetDate = new Date("2026-08-08T23:59:59").getTime();
+
+setInterval(()=>{
+
+const now = new Date().getTime();
+const diff = targetDate - now;
+
+if(diff <= 0){
+countdown.innerHTML = "Prazo de confirmação encerrado";
+return;
+}
+
+const d = Math.floor(diff / (1000*60*60*24));
+const h = Math.floor((diff % (1000*60*60*24))/(1000*60*60));
+const m = Math.floor((diff % (1000*60*60))/(1000*60));
+const s = Math.floor((diff % (1000*60))/1000);
+
+countdown.innerHTML =
+`⏳ Confirmar até 08/08/2026 — faltam ${d}d ${h}h ${m}m ${s}s`;
+
+},1000);
+
+// ENVIAR CONFIRMAÇÃO
+document.getElementById("btnEnviar").addEventListener("click", ()=>{
+
+const nome = document.getElementById("nome").value;
+const presenca = document.getElementById("presenca").value;
+
+if(nome === ""){
+alert("Escreve o teu nome");
+return;
+}
+
+push(ref(db,"confirmacoes"),{
+nome,
+presenca
+});
+
+alert("Confirmação enviada!");
+document.getElementById("nome").value = "";
+
+});
+
+// LISTA OCULTA (ABRE AO CLICAR NO RETÂNGULO)
+let aberto = false;
+
+document.getElementById("btnVer").addEventListener("click", ()=>{
+
+const lista = document.getElementById("listaConfirmados");
+
+if(!aberto){
+lista.style.display = "block";
+aberto = true;
+}else{
+lista.style.display = "none";
+aberto = false;
+}
+
+onValue(ref(db,"confirmacoes"), (snap)=>{
+
+lista.innerHTML = "";
+
+snap.forEach((c)=>{
+
+const d = c.val();
+
+if(d.presenca === "Sim"){
+lista.innerHTML += `<div class="item">✅ ${d.nome}</div>`;
+}
+
+});
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
